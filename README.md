@@ -2,7 +2,7 @@
 
 uBlock Origin scriptlet that stops YouTube videos from autoplaying. A video stays paused until you click the player or press `k`, space or play/pause.
 
-It also includes a port of [YouTube Anti Translate](https://github.com/zpix1/yt-anti-translate), which restores original titles, descriptions, chapters, audio tracks, thumbnails, channel names and notifications.
+It also includes a port of [YouTube Anti Translate](https://github.com/zpix1/yt-anti-translate), which restores original titles, descriptions, chapters, audio tracks, thumbnails, channel names and notifications. Subtitles stay off until you turn them on for a video.
 
 ## Install
 
@@ -24,7 +24,7 @@ If you installed an earlier version, open **Filter lists**, click **Purge all ca
 
 ## Anti-translate settings
 
-Everything except subtitles is on by default. To change settings, add `name, value` pairs to the filter. Use a single filter line for all of them:
+To change settings, add `name, value` pairs to the filter. Use a single filter line for all of them:
 
 ```
 youtube.com,youtube-nocookie.com##+js(yt-anti-translate, untranslateThumbnail, false, whiteListUntranslateAudio, @handle1 @handle2)
@@ -40,8 +40,8 @@ youtube.com,youtube-nocookie.com##+js(yt-anti-translate, untranslateThumbnail, f
 | `untranslateThumbnail` | `true` | Thumbnails |
 | `untranslateChannelBranding` | `true` | Channel names, headers and descriptions |
 | `untranslateNotification` | `true` | Titles in the notification menu |
-| `subtitlesEnabled` | `false` | Select subtitles automatically |
-| `subtitlesLanguage` | `original` | `original`, `disabled` or a language code such as `en` |
+| `subtitlesEnabled` | `true` | Control subtitles. `false` leaves them to YouTube |
+| `subtitlesLanguage` | `disabled` | `disabled` keeps subtitles off. `original` or a language code such as `en` selects them when a page loads |
 | `youtubeDataApiKey` | | Optional [API key](https://github.com/zpix1/yt-anti-translate/blob/main/YOUTUBE_DATA_API_KEY.md) for more reliable channel pages |
 
 To keep translations for some channels, list their handles separated by spaces in `whiteListUntranslateTitle`, `whiteListUntranslateDescription`, `whiteListUntranslateChapters`, `whiteListUntranslateAudio`, `whiteListUntranslateThumbnail` or `whiteListUntranslateChannelBranding`.

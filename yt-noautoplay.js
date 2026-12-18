@@ -78,8 +78,8 @@ const settings = {
     untranslateThumbnail: true,
     whiteListUntranslateThumbnail: [],
     youtubeDataApiKey: null,
-    subtitlesLanguage: 'original',
-    subtitlesEnabled: false,
+    subtitlesLanguage: 'disabled',
+    subtitlesEnabled: true,
 };
 // Filter arguments are "name, value" pairs which override the defaults above.
 for ( let i = 0; i < args.length; i += 2 ) {
@@ -106,6 +106,39 @@ const chrome = { storage: { sync: {
         return callback ? callback(items) : items;
     },
 } } };
+// Not from the extension, which turns subtitles off only once, before YouTube
+// has turned them on. Keep them off until the user asks for them on this video.
+const keepSubtitlesOff = ( ) => {
+    const videoKey = ( ) =>
+        new URLSearchParams(location.search).get('v') || location.pathname;
+    let allowed = null;
+    document.addEventListener('click', ev => {
+        if ( ev.isTrusted === false ) { return; }
+        if ( ev.target.closest?.([
+            '.ytp-subtitles-button',
+            '.ytp-settings-menu',
+            '[class*="ClosedCaption" i]',
+            'bottom-sheet-container',
+        ].join()) ) { allowed = videoKey(); }
+    }, true);
+    document.addEventListener('keydown', ev => {
+        if ( ev.isTrusted === false ) { return; }
+        if ( ev.ctrlKey || ev.metaKey || ev.altKey ) { return; }
+        const t = ev.target;
+        if ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) ) { return; }
+        if ( ev.key === 'c' || ev.key === 'C' ) { allowed = videoKey(); }
+    }, true);
+    setInterval(( ) => {
+        if ( allowed === videoKey() ) { return; }
+        for ( const player of document.querySelectorAll('.html5-video-player') ) {
+            if ( player.isSubtitlesOn?.() !== true ) { continue; }
+            player.setOption('captions', 'track', {});
+        }
+    }, 250);
+};
+if ( settings.subtitlesEnabled && settings.subtitlesLanguage === 'disabled' ) {
+    keepSubtitlesOff();
+}
 let YoutubeAntiTranslate;
 const start = ( ) => {
 if ( true ) { (( ) => {
@@ -6696,7 +6729,7 @@ if (typeof module !== "undefined" && module.exports) {
   };
 }
 })(); }
-if ( settings.subtitlesEnabled ) { (( ) => {
+if ( settings.subtitlesEnabled && settings.subtitlesLanguage !== 'disabled' ) { (( ) => {
 'use strict';
 (() => {
   const RETRY_DELAY_MS = 150;
